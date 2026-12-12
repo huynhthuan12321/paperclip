@@ -1,4 +1,5 @@
 import { cn } from "../../lib/utils";
+import { t } from "@/i18n";
 
 /**
  * The agent arc — create the agent, connect it, review — is the part of the
@@ -134,7 +135,7 @@ export function Stepper({
       })}
       {/* Out of flow, so it neither takes a row nor picks up the gap. */}
       <span className="sr-only">
-        Step {step} of {total}
+        {t("onboarding.stepper.stepOf", { step, total })}
       </span>
     </div>
   );

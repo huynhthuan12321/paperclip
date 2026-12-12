@@ -2,6 +2,9 @@ const FAVICON_BLOCK_START = "<!-- PAPERCLIP_FAVICON_START -->";
 const FAVICON_BLOCK_END = "<!-- PAPERCLIP_FAVICON_END -->";
 const RUNTIME_BRANDING_BLOCK_START = "<!-- PAPERCLIP_RUNTIME_BRANDING_START -->";
 const RUNTIME_BRANDING_BLOCK_END = "<!-- PAPERCLIP_RUNTIME_BRANDING_END -->";
+const UI_LOCALE_BLOCK_START = "<!-- PAPERCLIP_UI_LOCALE_START -->";
+const UI_LOCALE_BLOCK_END = "<!-- PAPERCLIP_UI_LOCALE_END -->";
+const UI_LOCALE_PATTERN = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
 
 const DEFAULT_FAVICON_LINKS = [
   '<link rel="icon" href="/favicon.ico" sizes="48x48" />',
@@ -202,6 +205,21 @@ export function renderRuntimeBrandingMeta(branding: WorktreeUiBranding): string 
   return tags.join("\n");
 }
 
+/**
+ * Operator-chosen default UI language, read from `PAPERCLIP_UI_LOCALE`
+ * (for example `vi`). The UI falls back to English when the value is unset,
+ * malformed, or names a locale it does not ship.
+ */
+export function getUiLocale(env: NodeJS.ProcessEnv = process.env): string | null {
+  const locale = nonEmpty(env.PAPERCLIP_UI_LOCALE);
+  return locale && UI_LOCALE_PATTERN.test(locale) ? locale : null;
+}
+
+export function renderUiLocaleMeta(locale: string | null): string {
+  if (!locale) return "";
+  return `<meta name="paperclip-ui-locale" content="${escapeHtmlAttribute(locale)}" />`;
+}
+
 function replaceMarkedBlock(html: string, startMarker: string, endMarker: string, content: string): string {
   const start = html.indexOf(startMarker);
   const end = html.indexOf(endMarker);
@@ -221,10 +239,16 @@ function replaceMarkedBlock(html: string, startMarker: string, endMarker: string
 export function applyUiBranding(html: string, env: NodeJS.ProcessEnv = process.env): string {
   const branding = getWorktreeUiBranding(env);
   const withFavicon = replaceMarkedBlock(html, FAVICON_BLOCK_START, FAVICON_BLOCK_END, renderFaviconLinks(branding));
-  return replaceMarkedBlock(
+  const withRuntimeBranding = replaceMarkedBlock(
     withFavicon,
     RUNTIME_BRANDING_BLOCK_START,
     RUNTIME_BRANDING_BLOCK_END,
     renderRuntimeBrandingMeta(branding),
+  );
+  return replaceMarkedBlock(
+    withRuntimeBranding,
+    UI_LOCALE_BLOCK_START,
+    UI_LOCALE_BLOCK_END,
+    renderUiLocaleMeta(getUiLocale(env)),
   );
 }

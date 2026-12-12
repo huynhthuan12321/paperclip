@@ -145,6 +145,8 @@ If you change host port or use a non-local domain, set `PAPERCLIP_PUBLIC_URL` to
 
 Pass `OPENAI_API_KEY` and/or `ANTHROPIC_API_KEY` to enable local adapter runs.
 
+Set `PAPERCLIP_UI_LOCALE` (for example `vi`) to choose the board UI's default language. The UI falls back to English for a locale it does not ship and for any string not yet translated. A browser keeps its own choice under the `paperclip.locale` local-storage key.
+
 ### Full stack (with PostgreSQL)
 
 Paperclip server + PostgreSQL 17. The database is health-checked before the server starts.
