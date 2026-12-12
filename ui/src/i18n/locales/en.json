@@ -139,6 +139,32 @@
       "manualDebug": "Manual debug",
       "authFailsHint": "If authentication fails, connect your subscription in the browser above or use an API key.",
       "loginRequiredHint": "If login is required, connect the provider above and retry."
+    },
+    "credentialMode": {
+      "useSubscription": "Use subscription instead",
+      "useApiKey": "Use API key instead"
+    },
+    "modelSource": {
+      "subscription": "Subscription",
+      "customGateway": "Custom Gateway"
+    },
+    "footer": {
+      "back": "Back"
+    },
+    "gateway": {
+      "useCustomGateway": "Use a custom gateway",
+      "dialogTitle": "Custom gateway connection",
+      "dialogDescription": "Save the connection, then choose a model and test it with your agent.",
+      "saveConnection": "Save connection"
+    },
+    "savedKeys": {
+      "subscription": "Subscription",
+      "savedApiKey": "Saved API key",
+      "savedSubscription": "Saved subscription",
+      "enterNewKey": "Enter a new API key",
+      "signInAnother": "Sign in to another account",
+      "checking": "Checking saved API keys…",
+      "loadFailed": "Some saved keys could not be loaded. You can still enter a new key."
     }
   },
   "aiProviderSetup": {
@@ -389,5 +415,33 @@
     "chatTooltip": "chat with this agent",
     "noMatch": "No agents match your search and selected status.",
     "noHierarchy": "No organizational hierarchy defined."
+  },
+  "adapterLogin": {
+    "preparingAria": "Preparing the sign-in",
+    "copied": "Copied!",
+    "copyCode": "Copy the code",
+    "authCode": "Authorization code",
+    "authCodePlaceholder": "Paste authorization code here",
+    "expired": "This sign-in expired",
+    "didntFinish": "Sign-in didn’t finish",
+    "signInTo": "Sign in to {{provider}}",
+    "thenReturn": " then return here",
+    "thenEnterCode": " then come back and enter authorization code",
+    "byCodeBelow": " by providing the authorization code below",
+    "retryHint": "Retry sign-in to get a fresh code. Your setup is saved.",
+    "retrySignIn": "Retry sign-in",
+    "provideKey": "Provide your {{provider}} API key to connect",
+    "preparing": "Preparing sign-in…",
+    "signedIn": "{{account}} is signed in. Click Connect to use this account.",
+    "useDifferentAccount": "Use a different account",
+    "isolatedHint": "Sign in to {{provider}} for this connection on the machine running Paperclip. Your existing terminal login stays separate.",
+    "sharedHint": "Connect uses your local {{provider}} account on the machine running Paperclip.",
+    "preparingBrowser": "Preparing browser sign-in…",
+    "submitCode": "Submit code",
+    "googleFinish": "Finish signing in in the Google browser window, then return here.",
+    "terminalHint": "Run this in a terminal on that machine and finish signing in in your browser. We’ll check automatically when you return.",
+    "copyCommand": "Copy sign-in command",
+    "startAgain": "Start sign-in again",
+    "checkAgain": "Check again"
   }
 }

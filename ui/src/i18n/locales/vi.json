@@ -139,6 +139,32 @@
       "manualDebug": "Gỡ lỗi thủ công",
       "authFailsHint": "Nếu xác thực thất bại, hãy kết nối gói thuê bao ở trình duyệt phía trên hoặc dùng API key.",
       "loginRequiredHint": "Nếu cần đăng nhập, hãy kết nối nhà cung cấp ở trên rồi thử lại."
+    },
+    "credentialMode": {
+      "useSubscription": "Dùng gói thuê bao",
+      "useApiKey": "Dùng API key"
+    },
+    "modelSource": {
+      "subscription": "Gói thuê bao",
+      "customGateway": "Gateway tùy chỉnh"
+    },
+    "footer": {
+      "back": "Quay lại"
+    },
+    "gateway": {
+      "useCustomGateway": "Dùng gateway tùy chỉnh",
+      "dialogTitle": "Kết nối gateway tùy chỉnh",
+      "dialogDescription": "Lưu kết nối, rồi chọn model và kiểm tra với agent.",
+      "saveConnection": "Lưu kết nối"
+    },
+    "savedKeys": {
+      "subscription": "Gói thuê bao",
+      "savedApiKey": "API key đã lưu",
+      "savedSubscription": "Gói thuê bao đã lưu",
+      "enterNewKey": "Nhập API key mới",
+      "signInAnother": "Đăng nhập tài khoản khác",
+      "checking": "Đang kiểm tra API key đã lưu…",
+      "loadFailed": "Không tải được một số key đã lưu. Bạn vẫn có thể nhập key mới."
     }
   },
   "aiProviderSetup": {
@@ -389,5 +415,33 @@
     "chatTooltip": "trò chuyện với agent này",
     "noMatch": "Không có agent nào khớp với tìm kiếm và trạng thái đã chọn.",
     "noHierarchy": "Chưa có sơ đồ tổ chức."
+  },
+  "adapterLogin": {
+    "preparingAria": "Đang chuẩn bị đăng nhập",
+    "copied": "Đã chép!",
+    "copyCode": "Chép mã",
+    "authCode": "Mã xác thực",
+    "authCodePlaceholder": "Dán mã xác thực vào đây",
+    "expired": "Phiên đăng nhập đã hết hạn",
+    "didntFinish": "Đăng nhập chưa xong",
+    "signInTo": "Đăng nhập {{provider}}",
+    "thenReturn": " rồi quay lại đây",
+    "thenEnterCode": " rồi quay lại nhập mã xác thực",
+    "byCodeBelow": " bằng mã xác thực bên dưới",
+    "retryHint": "Đăng nhập lại để lấy mã mới. Thiết lập của bạn đã được lưu.",
+    "retrySignIn": "Đăng nhập lại",
+    "provideKey": "Nhập API key {{provider}} để kết nối",
+    "preparing": "Đang chuẩn bị đăng nhập…",
+    "signedIn": "{{account}} đã đăng nhập. Bấm Kết nối để dùng tài khoản này.",
+    "useDifferentAccount": "Dùng tài khoản khác",
+    "isolatedHint": "Đăng nhập {{provider}} cho kết nối này trên máy đang chạy Paperclip. Phiên đăng nhập sẵn có trong terminal vẫn giữ riêng.",
+    "sharedHint": "Kết nối sẽ dùng tài khoản {{provider}} cục bộ trên máy đang chạy Paperclip.",
+    "preparingBrowser": "Đang chuẩn bị đăng nhập qua trình duyệt…",
+    "submitCode": "Gửi mã",
+    "googleFinish": "Hãy đăng nhập xong trong cửa sổ trình duyệt Google, rồi quay lại đây.",
+    "terminalHint": "Chạy lệnh này trong terminal trên máy đó và đăng nhập xong trong trình duyệt. Paperclip sẽ tự kiểm tra khi bạn quay lại.",
+    "copyCommand": "Chép lệnh đăng nhập",
+    "startAgain": "Đăng nhập lại từ đầu",
+    "checkAgain": "Kiểm tra lại"
   }
 }
