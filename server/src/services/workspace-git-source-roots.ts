@@ -66,7 +66,9 @@ export async function readWorkspaceGitSourceRoots(cwd: string, options: { ancest
     if (!source.isDirectory() || source.isSymbolicLink()) throw invalid();
     root = await fs.realpath(root);
     marker = path.join(root, ".git"); markerEntry = await entry(marker);
-    if (markerEntry) break;
+    // An empty `.git` holds no source (Codex's Linux sandbox leaves one as a mount point); like Git, look past it.
+    const emptyMarker = markerEntry?.isDirectory() && !markerEntry.isSymbolicLink() && (await fs.readdir(marker)).length === 0;
+    if (markerEntry && !emptyMarker) break;
     if (await entry(path.join(root, "objects")) && await entry(path.join(root, "HEAD"))) throw invalid();
     if (!options.ancestors || path.dirname(root) === root) return null;
     root = path.dirname(root);

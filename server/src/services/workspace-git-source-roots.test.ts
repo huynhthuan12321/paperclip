@@ -25,6 +25,19 @@ async function repository(name = "repository") {
   return cwd;
 }
 describe("Git physical source roots", () => {
+  it("treats an empty .git mount point as no Git source", async () => {
+    // Codex's Linux sandbox leaves an empty `.git` directory behind as a read-only mount point.
+    const cwd = path.join(root, "sandboxed-task"), marker = path.join(cwd, ".git");
+    await fs.mkdir(marker, { recursive: true });
+    expect(await readWorkspaceGitSourceRoots(cwd)).toBeNull();
+    await fs.writeFile(path.join(marker, "HEAD"), "partial Git state\n");
+    await expect(readWorkspaceGitSourceRoots(cwd)).rejects.toThrow("workspace_git_source_unproven");
+  });
+  it("looks past an empty nested .git to the enclosing repository", async () => {
+    const parent = await repository(), cwd = path.join(parent, "task");
+    await fs.mkdir(path.join(cwd, ".git"), { recursive: true });
+    expect(await readWorkspaceGitSourceRoots(cwd, { ancestors: true })).toMatchObject({ root: parent });
+  });
   it("distinguishes an ignore-only fragment from Git source metadata", async () => {
     const cwd = path.join(root, "plain-task"), marker = path.join(cwd, ".git");
     await fs.mkdir(path.join(marker, "info"), { recursive: true });
