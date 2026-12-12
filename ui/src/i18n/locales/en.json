@@ -165,6 +165,9 @@
       "signInAnother": "Sign in to another account",
       "checking": "Checking saved API keys…",
       "loadFailed": "Some saved keys could not be loaded. You can still enter a new key."
+    },
+    "stepper": {
+      "stepOf": "Step {{step}} of {{total}}"
     }
   },
   "aiProviderSetup": {
@@ -346,7 +349,24 @@
     "costs": "Costs",
     "activity": "Activity",
     "commentary": "Commentary",
-    "settings": "Settings"
+    "settings": "Settings",
+    "collapseProject": "Collapse {{name}}",
+    "expandProject": "Expand {{name}}",
+    "loadTasksFailed": "Couldn’t load tasks.",
+    "loadingTasks": "Loading tasks…",
+    "noTasks": "No tasks yet.",
+    "recents": "Recents",
+    "newTaskShort": "New task",
+    "globalSearch": "Global search",
+    "searchHint": "Search tasks, agents, projects",
+    "workspaceNavigation": "Workspace navigation",
+    "more": "More",
+    "morePages": "More workspace pages",
+    "unpin": "Unpin {{label}}",
+    "pin": "Pin {{label}}",
+    "pinned": "Pinned",
+    "home": "Home",
+    "mobileNavigation": "Mobile navigation"
   },
   "dashboard": {
     "title": "Dashboard",

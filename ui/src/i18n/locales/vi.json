@@ -165,6 +165,9 @@
       "signInAnother": "Đăng nhập tài khoản khác",
       "checking": "Đang kiểm tra API key đã lưu…",
       "loadFailed": "Không tải được một số key đã lưu. Bạn vẫn có thể nhập key mới."
+    },
+    "stepper": {
+      "stepOf": "Bước {{step}}/{{total}}"
     }
   },
   "aiProviderSetup": {
@@ -346,7 +349,24 @@
     "costs": "Chi phí",
     "activity": "Hoạt động",
     "commentary": "Bình luận",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "collapseProject": "Thu gọn {{name}}",
+    "expandProject": "Mở rộng {{name}}",
+    "loadTasksFailed": "Không tải được việc.",
+    "loadingTasks": "Đang tải việc…",
+    "noTasks": "Chưa có việc nào.",
+    "recents": "Gần đây",
+    "newTaskShort": "Việc mới",
+    "globalSearch": "Tìm kiếm toàn bộ",
+    "searchHint": "Tìm việc, agent, dự án",
+    "workspaceNavigation": "Điều hướng không gian làm việc",
+    "more": "Thêm",
+    "morePages": "Các trang khác",
+    "unpin": "Bỏ ghim {{label}}",
+    "pin": "Ghim {{label}}",
+    "pinned": "Đã ghim",
+    "home": "Trang chủ",
+    "mobileNavigation": "Điều hướng di động"
   },
   "dashboard": {
     "title": "Tổng quan",
