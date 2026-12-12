@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyUiBranding,
+  getUiLocale,
   getWorktreeUiBranding,
   isWorktreeUiBrandingEnabled,
   renderFaviconLinks,
@@ -11,6 +12,8 @@ const TEMPLATE = `<!doctype html>
 <head>
     <!-- PAPERCLIP_RUNTIME_BRANDING_START -->
     <!-- PAPERCLIP_RUNTIME_BRANDING_END -->
+    <!-- PAPERCLIP_UI_LOCALE_START -->
+    <!-- PAPERCLIP_UI_LOCALE_END -->
     <!-- PAPERCLIP_FAVICON_START -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -102,5 +105,20 @@ describe("ui branding", () => {
     const defaultHtml = applyUiBranding(TEMPLATE, {});
     expect(defaultHtml).toContain('href="/favicon.svg"');
     expect(defaultHtml).not.toContain('name="paperclip-worktree-name"');
+  });
+
+  it("reads a well-formed PAPERCLIP_UI_LOCALE and ignores malformed values", () => {
+    expect(getUiLocale({ PAPERCLIP_UI_LOCALE: " vi " })).toBe("vi");
+    expect(getUiLocale({ PAPERCLIP_UI_LOCALE: "pt-BR" })).toBe("pt-BR");
+    expect(getUiLocale({ PAPERCLIP_UI_LOCALE: "" })).toBeNull();
+    expect(getUiLocale({ PAPERCLIP_UI_LOCALE: 'vi" onload="x' })).toBeNull();
+    expect(getUiLocale({})).toBeNull();
+  });
+
+  it("injects the ui locale meta only when PAPERCLIP_UI_LOCALE is set", () => {
+    expect(applyUiBranding(TEMPLATE, { PAPERCLIP_UI_LOCALE: "vi" })).toContain(
+      '<meta name="paperclip-ui-locale" content="vi" />',
+    );
+    expect(applyUiBranding(TEMPLATE, {})).not.toContain("paperclip-ui-locale");
   });
 });
