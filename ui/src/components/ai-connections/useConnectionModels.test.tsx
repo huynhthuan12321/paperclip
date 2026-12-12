@@ -69,14 +69,67 @@ it("preserves an explicit connection model list instead of replacing it with the
   expect(agentsApi.adapterModels).not.toHaveBeenCalled();
 });
 
+const gateway: AiManagedConnectionSummary = { ...account, id: "gateway", grantId: "gateway-grant", provider: "openai", routing: { kind: "gateway", protocol: "chat", auth: "bearer", baseUrl: "https://example.com/v1", models: [] } };
+const gatewayBinding: AiConnectionBinding = { provider: "openai", method: "api_key", mode: "shared", connectionId: gateway.id, grantId: gateway.grantId };
+
 it("does not reuse public OpenRouter models after switching to a custom gateway", async () => {
-  const gateway: AiManagedConnectionSummary = { ...account, id: "gateway", grantId: "gateway-grant", provider: "openai", routing: { kind: "gateway", protocol: "chat", auth: "bearer", baseUrl: "https://example.com/v1", models: [] } };
   await mount([account, gateway]);
   await vi.waitFor(() => expect(result?.models).toEqual(catalog));
-  await render({ provider: "openai", method: "api_key", mode: "shared", connectionId: gateway.id, grantId: gateway.grantId });
+  vi.mocked(agentsApi.adapterModels).mockResolvedValue([]);
+  await render(gatewayBinding);
+  await vi.waitFor(() => expect(agentsApi.adapterModels).toHaveBeenCalledWith("company", "opencode_local", { provider: "gateway", aiConnection: gatewayBinding, agentId: undefined }));
   expect(result?.models).toEqual([]);
   expect(result?.resolveModel("private-model")).toBe("paperclip/private-model");
+});
+
+it("discovers custom gateway models through the server and merges them with the manual list", async () => {
+  const manual: AiManagedConnectionSummary = { ...gateway, routing: { ...gateway.routing!, models: [{ id: "crv-tu-dong", label: "Manual auto" }] } };
+  vi.mocked(agentsApi.adapterModels).mockResolvedValue([{ id: "gpt-6.2-sol", label: "gpt-6.2-sol" }, { id: "crv-tu-dong", label: "crv-tu-dong" }]);
+  await mount([manual], "codex_local", gatewayBinding);
+  await vi.waitFor(() => expect(result?.models.map(m => m.id)).toEqual(["crv-tu-dong", "gpt-6.2-sol"]));
+  expect(result?.models[0]?.label).toBe("Manual auto");
+  expect(agentsApi.adapterModels).toHaveBeenCalledWith("company", "codex_local", { provider: "gateway", aiConnection: gatewayBinding, agentId: undefined });
+  expect(result?.allowCustom).toBe(true);
+  expect(result?.error).toBeNull();
+
+  vi.mocked(agentsApi.adapterModels).mockResolvedValue([{ id: "claude-sonnet-5", label: "Claude Sonnet 5" }]);
+  expect(result?.refreshModels).toBeDefined();
+  await act(async () => { await result?.refreshModels?.(); });
+  expect(agentsApi.adapterModels).toHaveBeenLastCalledWith("company", "codex_local", { provider: "gateway", aiConnection: gatewayBinding, agentId: undefined, refresh: true });
+  await vi.waitFor(() => expect(result?.models.map(m => m.id)).toEqual(["crv-tu-dong", "claude-sonnet-5"]));
+});
+
+it("passes the agent id and falls back silently to the manual list when gateway discovery fails", async () => {
+  const manual: AiManagedConnectionSummary = { ...gateway, routing: { ...gateway.routing!, kind: "local", models: [{ id: "local-model" }] } };
+  vi.mocked(agentsApi.adapterModels).mockRejectedValue(new Error("Gateway unavailable"));
+  client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+  client.setQueryData(["ai-connections", "company"], { currentUserId: "you", connections: [manual] });
+  root = createRoot(document.createElement("div"));
+  function Probe() {
+    result = useConnectionModels("company", gatewayBinding, "codex_local", "agent-1");
+    return null;
+  }
+  await act(async () => root.render(<QueryClientProvider client={client}><Probe /></QueryClientProvider>));
+  await vi.waitFor(() => expect(agentsApi.adapterModels).toHaveBeenCalledWith("company", "codex_local", { provider: "gateway", aiConnection: gatewayBinding, agentId: "agent-1" }));
+  await vi.waitFor(() => expect(result?.isLoading).toBe(false));
+  expect(result?.models).toEqual([{ id: "local-model", label: "local-model" }]);
+  expect(result?.error).toBeNull();
+  expect(result?.allowCustom).toBe(true);
+  await act(async () => { await result?.refreshModels?.(); });
+  expect(result?.models).toEqual([{ id: "local-model", label: "local-model" }]);
+});
+
+it("does not run gateway discovery for Bedrock or curated OpenRouter connections", async () => {
+  const bedrock: AiManagedConnectionSummary = { ...gateway, routing: { ...gateway.routing!, protocol: "bedrock", models: [{ id: "anthropic.claude" }] } };
+  await mount([bedrock], "claude_local", gatewayBinding);
+  expect(result?.models.map(m => m.label)).toEqual(["anthropic.claude"]);
   expect(result?.refreshModels).toBeUndefined();
+  expect(result?.allowCustom).toBe(false);
+  expect(agentsApi.adapterModels).not.toHaveBeenCalled();
+  await act(async () => root.unmount());
+  await mount([{ ...account, routing: { ...account.routing!, models: [{ id: "company/model" }] } }]);
+  expect(result?.allowCustom).toBe(false);
+  expect(agentsApi.adapterModels).not.toHaveBeenCalled();
 });
 
 it("leaves native model discovery alone", async () => {

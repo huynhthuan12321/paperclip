@@ -13,6 +13,7 @@ vi.mock("acpx/runtime", () => ({
 
 const mockAccessService = vi.hoisted(() => ({
   canUser: vi.fn(),
+  decide: vi.fn(),
   hasPermission: vi.fn(),
   ensureMembership: vi.fn(),
   setPrincipalPermission: vi.fn(),
@@ -31,6 +32,10 @@ const mockEnvironmentService = vi.hoisted(() => ({
   getById: vi.fn(),
 }));
 const mockListOpenCodeModels = vi.hoisted(() => vi.fn());
+const mockAiConnectionService = vi.hoisted(() => ({
+  select: vi.fn(),
+  credential: vi.fn(),
+}));
 
 const mockAgentInstructionsService = vi.hoisted(() => ({
   materializeManagedBundle: vi.fn(),
@@ -98,6 +103,11 @@ function registerModuleMocks() {
 
   vi.doMock("../services/environments.js", () => ({
     environmentService: () => mockEnvironmentService,
+  }));
+
+  vi.doMock("../services/ai-connections.js", async () => ({
+    ...await vi.importActual<typeof import("../services/ai-connections.js")>("../services/ai-connections.js"),
+    aiConnectionService: () => mockAiConnectionService,
   }));
 }
 
@@ -272,5 +282,91 @@ describe("adapter model refresh route", () => {
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     expect(res.body).toEqual([{ id: "dynamic-opencode-model", label: "dynamic-opencode-model" }]);
     expect(mockListOpenCodeModels).toHaveBeenCalledTimes(1);
+  });
+
+  describe("custom gateway model discovery", () => {
+    const gatewayKey = "sk-gateway-route-secret";
+    const binding = encodeURIComponent(JSON.stringify({ provider: "openai", method: "api_key", mode: "responsible_user" }));
+    const gatewaySelection = (routing: Record<string, unknown>) => ({
+      connection: { id: "conn-gateway", config: { ai: { provider: "openai", method: "api_key", routing } } },
+      grant: {},
+    });
+
+    beforeEach(async () => {
+      const { resetGatewayModelsCacheForTests } = await import("../services/gateway-models.js");
+      resetGatewayModelsCacheForTests();
+      mockAiConnectionService.select.mockReset();
+      mockAiConnectionService.credential.mockReset();
+      mockAiConnectionService.credential.mockResolvedValue(gatewayKey);
+      mockAccessService.decide.mockResolvedValue({ allowed: true });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("returns the gateway's discovered models without exposing the key", async () => {
+      mockAiConnectionService.select.mockResolvedValue(gatewaySelection({ kind: "gateway", protocol: "chat", baseUrl: "http://localhost:4000/v1", auth: "bearer" }));
+      const fetchMock = vi.fn(async () => new Response(JSON.stringify({ data: [{ id: "gpt-4o" }, { id: "claude-sonnet" }] })));
+      vi.stubGlobal("fetch", fetchMock);
+
+      const app = await createApp();
+      const res = await requestApp(app, baseUrl =>
+        request(baseUrl).get(`/api/companies/company-1/adapters/opencode_local/models?provider=gateway&aiConnection=${binding}`),
+      );
+
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      expect(res.body).toEqual([{ id: "gpt-4o", label: "gpt-4o" }, { id: "claude-sonnet", label: "claude-sonnet" }]);
+      expect(res.headers["cache-control"]).toBe("no-store");
+      expect(res.text).not.toContain(gatewayKey);
+      expect(fetchMock).toHaveBeenCalledWith("http://localhost:4000/v1/models", expect.anything());
+      expect(mockAiConnectionService.select).toHaveBeenCalledWith(expect.objectContaining({ companyId: "company-1", adapterType: "opencode_local" }));
+      expect(mockListOpenCodeModels).not.toHaveBeenCalled();
+    });
+
+    it("returns an empty list for non-gateway routing", async () => {
+      mockAiConnectionService.select.mockResolvedValue(gatewaySelection({ kind: "openrouter", protocol: "chat", auth: "bearer" }));
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+
+      const app = await createApp();
+      const res = await requestApp(app, baseUrl =>
+        request(baseUrl).get(`/api/companies/company-1/adapters/opencode_local/models?provider=gateway&aiConnection=${binding}`),
+      );
+
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      expect(res.body).toEqual([]);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(mockAiConnectionService.credential).not.toHaveBeenCalled();
+    });
+
+    it("refuses callers who cannot create agents in the company", async () => {
+      mockAccessService.decide.mockResolvedValue({ allowed: false, reason: "deny_missing_grant", explanation: "Missing agents:create." });
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+
+      const app = await createApp();
+      const res = await requestApp(app, baseUrl =>
+        request(baseUrl).get(`/api/companies/company-1/adapters/opencode_local/models?provider=gateway&aiConnection=${binding}`),
+      );
+
+      expect(res.status, JSON.stringify(res.body)).toBe(403);
+      expect(mockAiConnectionService.select).not.toHaveBeenCalled();
+      expect(mockAiConnectionService.credential).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["missing", ""],
+      ["invalid", "&aiConnection=not-json"],
+    ])("rejects a %s AI connection binding", async (_label, query) => {
+      const app = await createApp();
+      const res = await requestApp(app, baseUrl =>
+        request(baseUrl).get(`/api/companies/company-1/adapters/opencode_local/models?provider=gateway${query}`),
+      );
+
+      expect(res.status, JSON.stringify(res.body)).toBe(422);
+      expect(mockAiConnectionService.select).not.toHaveBeenCalled();
+    });
   });
 });

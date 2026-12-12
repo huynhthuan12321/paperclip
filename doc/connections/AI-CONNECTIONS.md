@@ -717,8 +717,18 @@ environment probes and task execution. The settings file contains no credential.
 OpenClaw Gateway, Hermes Gateway, Claude Managed, AWS AgentCore, Process, HTTP,
 and legacy `acpx_local` are excluded: external agents retain their own model
 configuration, and `acpx_local` is retired. Cursor/Copilot custom routing, Pi custom gateways and Bedrock,
-Vertex, ambient AWS identity, arbitrary authentication headers, and automatic
-catalog discovery for custom gateways are not part of this implementation.
+Vertex, ambient AWS identity, and arbitrary authentication headers are not part of
+this implementation.
+
+Custom gateway and local connections (any protocol except Bedrock) also list the
+models the gateway reports at `<baseUrl>/models`, merged after any manual model IDs.
+The Paperclip server makes this request with the connection's own auth, a 5-second
+timeout and no redirects, caches the result for 60 seconds, and reads both the OpenAI
+(`data[].id`) and Anthropic (`data[].id`, `display_name`) list formats. A failed
+request leaves the manual list and custom model entry in place. Because the server
+makes the request, a `localhost` base URL must be reachable from the Paperclip
+server itself. Set `PAPERCLIP_GATEWAY_MODEL_DISCOVERY=off` to stop the server from
+calling gateway URLs.
 
 OpenRouter connections without an explicit model list automatically load its public
 [model catalog](https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties),

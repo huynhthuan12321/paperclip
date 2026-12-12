@@ -32,6 +32,7 @@ import { agentFileStore, agentFileTokenFromHash } from "../services/agent-file-s
 import { pipeline } from "node:stream/promises";
 import { resolveAgentAppearance, agentAvatarUrl } from "@paperclipai/shared";
 import { listOpenRouterModels } from "../services/openrouter-models.js";
+import { listGatewayModels } from "../services/gateway-models.js";
 import { withManagedAiProbe, stripAiAuthBindings } from "../services/ai-connection-runtime.js";
 import {
   ADAPTER_AUTH_MISSING_CHECK_CODE,
@@ -3111,6 +3112,31 @@ export function agentRoutes(
       return;
     }
     const provider = asNonEmptyString(req.query.provider);
+    if (provider === "gateway") {
+      if (typeof req.query.aiConnection !== "string" || req.query.aiConnection.length > 4096) throw unprocessable("Invalid AI connection binding");
+      let binding: AiConnectionBinding;
+      try { binding = aiConnectionBindingSchema.parse(JSON.parse(req.query.aiConnection)); }
+      catch { throw unprocessable("Invalid AI connection binding"); }
+      const modelAgentId = asNonEmptyString(req.query.agentId);
+      if (modelAgentId) {
+        const modelAgent = await svc.getById(modelAgentId);
+        if (!modelAgent || modelAgent.companyId !== companyId) throw notFound("Agent not found");
+        await assertCanUpdateAgent(req, modelAgent);
+      } else await assertCanCreateAgentsForCompany(req, companyId);
+      const allowUninstalledShared = !modelAgentId && await canInstallSharedAiConnectionForNewAgent(db, req, companyId, binding);
+      const service = aiConnectionService(db);
+      const selection = await service.select({ companyId, userId: responsibleUserForAiRequest(req), agentId: modelAgentId ?? "00000000-0000-0000-0000-000000000000",
+        adapterType: type, binding, allowUninstalledPersonal: true, allowUninstalledShared });
+      const routing = aiConnectionMetadataSchema.safeParse(selection.connection.config.ai).data?.routing;
+      res.setHeader("Cache-Control", "no-store");
+      if (!routing || (routing.kind !== "gateway" && routing.kind !== "local") || routing.protocol === "bedrock") {
+        res.json([]);
+        return;
+      }
+      const credential = await service.credential(selection).catch(() => "");
+      res.json(await listGatewayModels({ connectionId: selection.connection.id, routing, harness: type, credential, refresh }));
+      return;
+    }
     if (type === "paperclip_runner" && provider === "acpx" && req.query.acpxAgent === "kimi") {
       res.json([]);
       return;

@@ -2421,7 +2421,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
         const connect = [...document.body.querySelectorAll("button")].find(entry => entry.textContent?.trim() === "Connect")!;
         expect(connect.disabled).toBe(true);
         const select = document.querySelector('select[aria-label="Model"]') as HTMLSelectElement;
-        expect([...select.options].map(option => option.value)).toEqual(["", "gpt-5.4-mini"]);
+        expect([...select.options].map(option => option.value)).toEqual(["", "gpt-5.4-mini", "__paperclip_custom_model__"]);
         await act(async () => { select.value = "gpt-5.4-mini"; select.dispatchEvent(new Event("change", { bubbles: true })); });
         await flushReact();
         expect(mockAgentsApi.testEnvironment).not.toHaveBeenCalled();

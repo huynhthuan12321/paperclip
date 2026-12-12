@@ -146,6 +146,37 @@ function OpenRouterModels() {
   });
   return <QueryClientProvider client={client}><OpenRouterModelPicker /></QueryClientProvider>;
 }
+const gatewayAccount: AiManagedConnectionSummary = {
+  id: "00000000-0000-4000-8000-000000000020", grantId: "00000000-0000-4000-8000-000000000021",
+  companyId, provider: "openai", method: "api_key", name: "Company LiteLLM", ownership: "shared",
+  isDefault: false, status: "connected",
+  routing: { kind: "gateway", protocol: "chat", auth: "bearer", baseUrl: "https://litellm.example.test/v1", models: [] },
+};
+function GatewayModelPicker() {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("");
+  const connection = useConnectionModels(companyId, {
+    provider: "openai", method: "api_key", mode: "shared",
+    connectionId: gatewayAccount.id, grantId: gatewayAccount.grantId,
+  }, "codex_local", "nova");
+  return <ModelDropdown presentation="native" models={connection?.models ?? []} value={value} onChange={setValue}
+    open={open} onOpenChange={setOpen} allowDefault={false} required groupByProvider={false}
+    preserveOrder creatable={connection?.allowCustom} loadingModels={connection?.isLoading}
+    onRefreshModels={connection?.refreshModels} refreshingModels={connection?.refreshing} />;
+}
+function GatewayModels() {
+  const [client] = useState(() => {
+    const query = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+    query.setQueryData(["ai-connections", companyId], { currentUserId: "you", connections: [gatewayAccount] });
+    query.setQueryData([...queryKeys.agents.adapterModels(companyId, "codex_local", null, "gateway"), gatewayAccount.id, gatewayAccount.grantId], [
+      { id: "gpt-6.2-sol", label: "gpt-6.2-sol" },
+      { id: "claude-sonnet-5", label: "claude-sonnet-5" },
+      { id: "crv-tu-dong", label: "crv-tu-dong" },
+    ]);
+    return query;
+  });
+  return <QueryClientProvider client={client}><GatewayModelPicker /></QueryClientProvider>;
+}
 function AgentConnectionModes() {
   const [value, setValue] = useState<AiConnectionBinding>();
   const [connected, setConnected] = useState<ProviderConnection>();
@@ -235,6 +266,18 @@ export const OpenRouterPopularModels: Story = {
     await expect(canvas.getByRole("textbox", { name: "Model ID" })).toHaveValue("my-gateway/model-alias");
     await userEvent.selectOptions(model, "openrouter/anthropic/claude-sonnet-4.5");
     await expect(canvas.queryByRole("textbox", { name: "Model ID" })).not.toBeInTheDocument();
+  },
+};
+export const CustomGatewayModels: Story = {
+  name: "Custom gateway models",
+  parameters: { docs: { description: { story: "Production model picker for a custom gateway such as LiteLLM. The server lists the gateway's models; Refresh models asks it again, and Enter custom model… stays available." } } },
+  render: () => <GatewayModels />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const model = canvas.getByRole("combobox", { name: "Model" });
+    const labels = within(model).getAllByRole("option").map(option => option.textContent);
+    await expect(labels).toEqual(expect.arrayContaining(["gpt-6.2-sol", "claude-sonnet-5", "crv-tu-dong", "Enter custom model…"]));
+    await expect(canvas.getByRole("button", { name: "Refresh models" })).toBeVisible();
   },
 };
 export const ChooseProvider: Story = {
