@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { IssueBlockerAttention } from "@paperclipai/shared";
 
 /**
@@ -24,7 +25,8 @@ export interface TaskStatusPresentation {
 }
 
 export function taskStatusLabel(status: string): string {
-  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const fallback = status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return t(`status.task.${status}`, { defaultValue: fallback });
 }
 
 function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | undefined) {
