@@ -719,5 +719,52 @@
     "grantAccess": "Thao tác này sẽ cấp hoặc hoàn tất quyền của bạn vào {{company}}.",
     "submitting": "Đang gửi yêu cầu...",
     "finishingSignIn": "Đang hoàn tất đăng nhập..."
+  },
+  "taskViews": {
+    "mine": "Của tôi",
+    "unread": "Chưa đọc",
+    "needsAttention": "Cần chú ý",
+    "all": "Mọi việc"
+  },
+  "taskList": {
+    "toolbar": {
+      "controls": "Điều khiển danh sách việc",
+      "viewAria": "Kiểu xem việc: {{view}}",
+      "views": "Kiểu xem việc",
+      "viewsHeading": "Kiểu xem",
+      "search": "Tìm việc",
+      "searchPlaceholder": "Tìm việc…",
+      "layout": "Bố cục việc",
+      "boardView": "Dạng bảng",
+      "listView": "Dạng danh sách",
+      "collapseAll": "Thu gọn mọi việc",
+      "expandAll": "Mở rộng mọi việc",
+      "newTask": "Việc mới"
+    },
+    "unassigned": "Chưa giao",
+    "unknownAgent": "Agent không rõ",
+    "user": "Người dùng",
+    "collapse": "Thu gọn {{title}}",
+    "expand": "Mở rộng {{title}}",
+    "noProject": "Không có dự án",
+    "showMore": "Hiện thêm việc"
+  },
+  "coordinatorTasks": {
+    "pendingLoadFailed": "Không tải được một số việc đang chờ quyết định.",
+    "unknownAgent": "Agent không rõ",
+    "emptyOrganization": "Công ty chưa có việc nào",
+    "noMatch": "Không có việc nào khớp kiểu xem này",
+    "noDecisions": "Không có việc nào cần quyết định.",
+    "clearFilters": "Xóa bộ lọc",
+    "newTask": "Việc mới",
+    "selectOrganization": "Hãy chọn công ty để xem việc.",
+    "title": "Việc",
+    "loadFailed": "Không tải được việc",
+    "retry": "Thử lại",
+    "detailsFailed": "Không tải được chi tiết việc.",
+    "loading": "Đang tải việc…",
+    "loadMore": "Tải thêm việc",
+    "loadingShort": "Đang tải…",
+    "loadedHint": "Đã tải {{count}} việc. Tải thêm để đưa vào bộ lọc."
   }
 }

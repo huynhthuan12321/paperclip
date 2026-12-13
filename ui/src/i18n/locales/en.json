@@ -719,5 +719,52 @@
     "grantAccess": "This will grant or complete your access to {{company}}.",
     "submitting": "Submitting request...",
     "finishingSignIn": "Finishing sign-in..."
+  },
+  "taskViews": {
+    "mine": "Mine",
+    "unread": "Unread",
+    "needsAttention": "Needs attention",
+    "all": "All tasks"
+  },
+  "taskList": {
+    "toolbar": {
+      "controls": "Task list controls",
+      "viewAria": "Task view: {{view}}",
+      "views": "Task views",
+      "viewsHeading": "Views",
+      "search": "Search tasks",
+      "searchPlaceholder": "Search tasks…",
+      "layout": "Task layout",
+      "boardView": "Board view",
+      "listView": "List view",
+      "collapseAll": "Collapse all tasks",
+      "expandAll": "Expand all tasks",
+      "newTask": "New Task"
+    },
+    "unassigned": "Unassigned",
+    "unknownAgent": "Unknown agent",
+    "user": "User",
+    "collapse": "Collapse {{title}}",
+    "expand": "Expand {{title}}",
+    "noProject": "No project",
+    "showMore": "Show more tasks"
+  },
+  "coordinatorTasks": {
+    "pendingLoadFailed": "Some tasks with pending decisions couldn’t load.",
+    "unknownAgent": "Unknown agent",
+    "emptyOrganization": "No tasks in this organization",
+    "noMatch": "No tasks match this view",
+    "noDecisions": "No tasks need a decision.",
+    "clearFilters": "Clear filters",
+    "newTask": "New Task",
+    "selectOrganization": "Select an organization to view tasks.",
+    "title": "Tasks",
+    "loadFailed": "Could not load tasks",
+    "retry": "Retry",
+    "detailsFailed": "Task details couldn’t load.",
+    "loading": "Loading tasks…",
+    "loadMore": "Load more tasks",
+    "loadingShort": "Loading…",
+    "loadedHint": "{{count}} tasks loaded. Load more to include them in filters."
   }
 }
