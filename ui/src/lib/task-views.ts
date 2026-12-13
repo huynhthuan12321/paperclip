@@ -1,4 +1,5 @@
 import type { InboxTab } from "./inbox";
+import { t } from "@/i18n";
 
 /**
  * The single view registry behind the merged Tasks surface (PAP-670).
@@ -51,23 +52,23 @@ export interface TaskViewGroup {
 
 export const TASK_VIEW_GROUPS: TaskViewGroup[] = [
   {
-    label: "My work",
+    label: t("taskViews.groupMyWork"),
     views: [
-      { key: "mine", label: "Mine", surface: "inbox", inboxTab: "mine", hint: "Assigned to you or waiting on you" },
-      { key: "unread", label: "Unread", surface: "inbox", inboxTab: "unread", hint: "Tasks you touched with new activity" },
-      { key: "blocked", label: "Blocked", surface: "inbox", inboxTab: "blocked", hint: "Blocked tasks, grouped by blocker" },
-      { key: "recent", label: "Recent", surface: "inbox", inboxTab: "recent", hint: "Everything you touched lately" },
-      { key: "everything", label: "Everything", surface: "inbox", inboxTab: "all", hint: "Tasks, approvals, failed runs and join requests" },
+      { key: "mine", label: t("taskViews.mine"), surface: "inbox", inboxTab: "mine", hint: t("taskViews.mineHint") },
+      { key: "unread", label: t("taskViews.unread"), surface: "inbox", inboxTab: "unread", hint: t("taskViews.unreadHint") },
+      { key: "blocked", label: t("taskViews.blocked"), surface: "inbox", inboxTab: "blocked", hint: t("taskViews.blockedHint") },
+      { key: "recent", label: t("taskViews.recent"), surface: "inbox", inboxTab: "recent", hint: t("taskViews.recentHint") },
+      { key: "everything", label: t("taskViews.everything"), surface: "inbox", inboxTab: "all", hint: t("taskViews.everythingHint") },
     ],
   },
   {
-    label: "Organization",
+    label: t("taskViews.groupOrganization"),
     views: [
-      { key: "needs_attention", label: "Needs attention", surface: "issues", statuses: [], hint: "Tasks with pending decisions", coordinatorOnly: true },
-      { key: "all", label: "All tasks", surface: "issues", statuses: [], hint: "Every task in the organization" },
-      { key: "active", label: "Active", surface: "issues", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"], hint: "Open tasks, running or not" },
-      { key: "backlog", label: "Backlog", surface: "issues", statuses: ["backlog"], hint: "Not started yet" },
-      { key: "done", label: "Done", surface: "issues", statuses: ["done", "cancelled"], hint: "Completed and cancelled" },
+      { key: "needs_attention", label: t("taskViews.needsAttention"), surface: "issues", statuses: [], hint: t("taskViews.needsAttentionHint"), coordinatorOnly: true },
+      { key: "all", label: t("taskViews.all"), surface: "issues", statuses: [], hint: t("taskViews.allHint") },
+      { key: "active", label: t("taskViews.active"), surface: "issues", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"], hint: t("taskViews.activeHint") },
+      { key: "backlog", label: t("taskViews.backlog"), surface: "issues", statuses: ["backlog"], hint: t("taskViews.backlogHint") },
+      { key: "done", label: t("taskViews.done"), surface: "issues", statuses: ["done", "cancelled"], hint: t("taskViews.doneHint") },
     ],
   },
 ];

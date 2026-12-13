@@ -263,6 +263,16 @@ export function errorRetryAfterMs(err: unknown): number | null {
 // --- Copy -----------------------------------------------------------------------------
 
 /**
+ * The translated form of a `describeError` action ("load agents"), looked up
+ * under `errors.actions.<slug>`. Actions built at runtime have no entry and
+ * keep the caller's English text.
+ */
+function errorActionLabel(action: string): string {
+  const slug = action.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return slug ? t(`errors.actions.${slug}`, { defaultValue: action }) : action;
+}
+
+/**
  * User-facing copy for any error. Never returns a raw `snake_case` code:
  * known codes use the table above, readable server messages pass through for
  * client errors, and everything else uses the copy for its kind.
@@ -279,7 +289,7 @@ export function describeError(err: unknown, options: DescribeErrorOptions = {}):
   else body = readableServerMessage(err) ?? fallback.body;
 
   const title = options.action && kind !== "transient"
-    ? `Couldn't ${options.action}`
+    ? t("errors.couldNotAction", { action: errorActionLabel(options.action) })
     : (coded?.title ?? fallback.title);
   return { title, body, retryable };
 }
